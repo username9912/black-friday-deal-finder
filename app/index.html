@@ -3,33 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Deal Ledger — Black Friday 2026 deals, checked by hand</title>
-<meta name="description" content="Real Black Friday and Cyber Monday 2026 deals, each read at its store or a named deals source on 28 Nov 2026, with sale price, usual price, discount and an honest verdict on whether it is really a deal.">
+<title>The Deal Ledger — Five Black Friday deals worth your money tonight</title>
+<meta name="description" content="Real Black Friday and Cyber Monday 2026 deals, each read at its store or a named deals source on 28 Nov 2026. Five editor's picks up top, then the full ledger: sale price, usual price, discount and an honest verdict on whether it is really a deal.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="masthead">
-  <div class="masthead-rule top"></div>
-  <p class="dateline">Black Friday &amp; Cyber Monday 2026 · Prices read Sat 28 Nov 2026 (UTC) · No deal here was invented</p>
-  <h1>The Deal Ledger</h1>
-  <p class="standfirst">Every price below was read today at the store or in a deals source that names the store.
-  Each entry shows when it was checked, where it was read, and whether the cut is genuine, strong, or routine.</p>
-  <div class="masthead-rule bottom"></div>
+<header class="band">
+  <div class="band-in">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">DL</span>
+      <span class="brand-text">
+        <span class="brand-name">The Deal Ledger</span>
+        <span class="brand-tag">Black Friday prices, read tonight — judged, not just listed.</span>
+      </span>
+    </div>
+    <p class="live-pill"><span class="live-dot" aria-hidden="true"></span>Checked 28 Nov 2026 · 14:04–14:07 UTC</p>
+  </div>
 </header>
 
-<section class="stat-strip" id="stat-strip" aria-label="The ledger at a glance"></section>
+<section class="lede">
+  <h1>Five deals worth your money tonight.</h1>
+  <p class="sub">We read <span id="sub-count">41</span> prices across <span id="sub-stores">7</span> stores tonight.
+  Five earned a place here. The other <span id="sub-rest">36</span> are below — every one judged, none hidden.</p>
+  <p class="stat-line" id="stat-line"></p>
+</section>
 
-<section class="controls" aria-label="Search and filters">
-  <label class="search-box">
+<section class="shortlist" aria-label="The short list">
+  <h2 class="section-label">The short list — tonight's five</h2>
+  <div class="picks" id="picks"></div>
+</section>
+
+<section class="toolbar" aria-label="Search and filters">
+  <label class="ctl search-box">
     <span>Search deals</span>
     <input id="q" type="search" placeholder="Try “MacBook”, “Elden Ring”, “Roomba”…" autocomplete="off">
   </label>
-  <div class="chips" id="cat-chips" role="group" aria-label="Category"></div>
-  <label class="select-box">
+  <div class="ctl chips-wrap">
+    <span class="ctl-label" id="cat-label">Category</span>
+    <div class="chips" id="cat-chips" role="group" aria-labelledby="cat-label"></div>
+  </div>
+  <label class="ctl select-box">
     <span>Store</span>
     <select id="store"></select>
   </label>
-  <label class="select-box">
+  <label class="ctl select-box">
     <span>Minimum discount</span>
     <select id="min-discount">
       <option value="0">Any discount</option>
@@ -38,7 +55,7 @@
       <option value="55">55% or more</option>
     </select>
   </label>
-  <label class="select-box">
+  <label class="ctl select-box">
     <span>Sort by</span>
     <select id="sort">
       <option value="discount">Biggest discount</option>
@@ -51,36 +68,28 @@
   <p class="count" id="count" aria-live="polite"></p>
 </section>
 
-<section class="topcuts" aria-label="The three deepest cuts">
-  <h2>Deepest cuts on the page</h2>
-  <ol id="top-list"></ol>
-</section>
+<p class="legend">How we judge a deal —
+  <span class="vchip genuine">Genuine low</span> <strong>≥45%</strong> under usual, a real floor price ·
+  <span class="vchip strong">Strong cut</span> <strong>25–44%</strong>, worth it if you wanted it ·
+  <span class="vchip routine">Routine sale</span> <strong>&lt;25%</strong>, an ordinary sale — wait if you can.
+  “Usual” is the store's list price as read tonight; no price here was invented.</p>
 
-<details class="judge-panel">
-  <summary>How we judge a deal — <span class="jp-genuine">Genuine low ≥45%</span> · <span class="jp-strong">Strong cut 25–44%</span> · <span class="jp-routine">Routine sale &lt;25%</span></summary>
-  <div class="judge-body">
-    <p class="judge-row"><span class="verdict genuine">Genuine low</span> 45% or more under the usual price — the kind of cut that rarely repeats outside this weekend.</p>
-    <p class="judge-row"><span class="verdict strong">Strong cut</span> 25–44% under usual — a real saving, worth acting on if you wanted the item anyway.</p>
-    <p class="judge-row"><span class="verdict routine">Routine sale</span> under 25% — the store's normal promotional level; buy it because you want it, not because it is Friday.</p>
-    <p class="judge-method">Method: the usual price is the store's list price as read today at the store or in a deals source that names the store; the discount and verdict are computed from the two prices shown. No deal here was invented, and every entry says when its price was checked and where it was read.</p>
-  </div>
-</details>
-
-<main>
-  <div class="ledger-head" aria-hidden="true">
-    <span>Product</span><span>Store</span><span>Sale price</span><span>Usual</span><span>Cut</span><span>Verdict</span>
-  </div>
+<main class="ledger" id="ledger">
+  <h2 class="section-label">The full ledger — all 41, judged</h2>
   <div id="deals"></div>
-  <p id="empty" class="empty" hidden>No deals match those filters. Loosen the discount or clear the search to see the full ledger.</p>
+  <div id="empty" class="empty" hidden>
+    <p>No deals match that. Loosen a filter — the ledger is honest, not empty.</p>
+    <button type="button" id="reset" class="reset-btn">Show all 41 deals</button>
+  </div>
 </main>
 
 <footer>
-  <h2>How to read the verdict</h2>
-  <p><strong>Genuine low</strong> — 45% or more under the usual price, the kind of cut that rarely repeats outside this weekend.
-  <strong>Strong cut</strong> — 25–44% under usual: a real saving worth acting on if you wanted the item anyway.
-  <strong>Routine sale</strong> — under 25%: the store's normal promotional level; buy it because you want it, not because it is Friday.
-  The verdict is computed from the two prices shown, and the note under each deal says what evidence backs it.</p>
-  <p>Prices were read on 28 Nov 2026 and will move. The store link opens the product at the store; check the price there before you pay.</p>
+  <h2>How this page was made</h2>
+  <p>Every price on this page was read on 28 Nov 2026, at the store or in a deals source that names the store —
+  TechSpot, ComicBook, Redmond Pie, Sports Illustrated, or the store's own product page. Each deal says when its
+  price was checked and where it was read, and the verdict is computed from the two prices shown, never asserted.
+  Where the same product was read at a second store, both prices are shown and the cheaper one is marked.</p>
+  <p>Prices read 28 Nov 2026, 14:04–14:07 UTC. Prices move — the store's page is the final word.</p>
 </footer>
 
 <script type="module" src="app.js"></script>
