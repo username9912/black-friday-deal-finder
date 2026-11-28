@@ -3,93 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Deal Ledger — Five Black Friday deals worth your money tonight</title>
-<meta name="description" content="Real Black Friday and Cyber Monday 2026 deals, each read at its store or a named deals source on 28 Nov 2026. Five editor's picks up top, then the full ledger: sale price, usual price, discount and an honest verdict on whether it is really a deal.">
+<title>DealDrop: Black Friday deals checked today</title>
+<meta name="description" content="41 real Black Friday and Cyber Monday 2026 deals, each price read at its store or a named deals source on 28 Nov 2026. Sale price, usual price, discount, check time and an honest verdict on every deal.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="band">
-  <div class="band-in">
-    <div class="brand">
-      <span class="logo" aria-hidden="true">DL</span>
-      <span class="brand-text">
-        <span class="brand-name">The Deal Ledger</span>
-        <span class="brand-tag">Black Friday prices, read tonight — judged, not just listed.</span>
-      </span>
+<header class="appbar">
+  <div class="appbar-in">
+    <a class="brand" href="./" aria-label="DealDrop home">
+      <span class="logo" aria-hidden="true">%</span>
+      <span class="brand-name">DealDrop</span>
+    </a>
+    <div class="appbar-chips">
+      <p class="fresh-chip"><span class="fresh-dot" aria-hidden="true"></span>Checked today, 28 Nov 2026</p>
+      <p class="count-chip"><span id="chip-count">41</span> deals</p>
     </div>
-    <p class="live-pill"><span class="live-dot" aria-hidden="true"></span>Checked 28 Nov 2026 · 14:04–14:07 UTC</p>
   </div>
 </header>
 
-<section class="lede">
-  <h1>Five deals worth your money tonight.</h1>
-  <p class="sub">We read <span id="sub-count">41</span> prices across <span id="sub-stores">7</span> stores tonight.
-  Five earned a place here. The other <span id="sub-rest">36</span> are below — every one judged, none hidden.</p>
-  <p class="stat-line" id="stat-line"></p>
-</section>
-
-<section class="shortlist" aria-label="The short list">
-  <h2 class="section-label">The short list — tonight's five</h2>
-  <div class="picks" id="picks"></div>
-</section>
-
-<section class="toolbar" aria-label="Search and filters">
-  <label class="ctl search-box">
-    <span>Search deals</span>
-    <input id="q" type="search" placeholder="Try “MacBook”, “Elden Ring”, “Roomba”…" autocomplete="off">
-  </label>
-  <div class="ctl chips-wrap">
-    <span class="ctl-label" id="cat-label">Category</span>
-    <div class="chips" id="cat-chips" role="group" aria-labelledby="cat-label"></div>
+<section class="hero">
+  <div class="hero-text">
+    <h1>Black Friday deals, checked today.</h1>
+    <p class="sub"><span id="sub-count">41</span> prices read at <span id="sub-stores">7</span> stores on 28 Nov 2026. Every price shows its source and check time.</p>
   </div>
-  <label class="ctl select-box">
-    <span>Store</span>
-    <select id="store"></select>
-  </label>
-  <label class="ctl select-box">
-    <span>Minimum discount</span>
-    <select id="min-discount">
-      <option value="0">Any discount</option>
-      <option value="25">25% or more</option>
-      <option value="40">40% or more</option>
-      <option value="55">55% or more</option>
-    </select>
-  </label>
-  <label class="ctl select-box">
-    <span>Sort by</span>
-    <select id="sort">
-      <option value="discount">Biggest discount</option>
-      <option value="saving">Biggest saving ($)</option>
-      <option value="price-low">Lowest price</option>
-      <option value="price-high">Highest price</option>
-      <option value="name">Product name</option>
-    </select>
-  </label>
-  <p class="count" id="count" aria-live="polite"></p>
+  <ul class="stat-chips" id="stat-chips" aria-label="Today in numbers"></ul>
 </section>
 
-<p class="legend">How we judge a deal —
-  <span class="vchip genuine">Genuine low</span> <strong>≥45%</strong> under usual, a real floor price ·
-  <span class="vchip strong">Strong cut</span> <strong>25–44%</strong>, worth it if you wanted it ·
-  <span class="vchip routine">Routine sale</span> <strong>&lt;25%</strong>, an ordinary sale — wait if you can.
-  “Usual” is the store's list price as read tonight; no price here was invented.</p>
+<section class="drops" aria-label="Top drops">
+  <div class="drops-head">
+    <h2>Top drops</h2>
+    <div class="drops-nav">
+      <button type="button" class="nav-btn" id="drops-prev" aria-label="Previous top drops">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <button type="button" class="nav-btn" id="drops-next" aria-label="Next top drops">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="drops-track" id="drops"></div>
+</section>
 
-<main class="ledger" id="ledger">
-  <h2 class="section-label">The full ledger — all 41, judged</h2>
-  <div id="deals"></div>
+<div class="filterbar" role="region" aria-label="Search and filters">
+  <div class="filter-in">
+    <div class="filter-row filter-row-main">
+      <label class="search-pill">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+        <input id="q" type="search" placeholder="Search deals, stores, products" autocomplete="off" aria-label="Search deals">
+      </label>
+      <div class="segmented" id="sort-seg" role="group" aria-label="Sort deals"></div>
+      <p class="result-count" id="count" aria-live="polite"></p>
+    </div>
+    <div class="filter-row filter-row-chips">
+      <div class="chips" id="cat-chips" role="group" aria-label="Filter by category"></div>
+      <span class="chips-divider" aria-hidden="true"></span>
+      <div class="chips" id="store-chips" role="group" aria-label="Filter by store"></div>
+      <span class="chips-divider" aria-hidden="true"></span>
+      <div class="chips" id="disc-chips" role="group" aria-label="Filter by minimum discount"></div>
+    </div>
+  </div>
+</div>
+
+<p class="verdict-strip" aria-label="How verdicts work">
+  <span class="vs-item"><span class="vpill genuine">Genuine low</span> 45% or more under usual. A real floor price.</span>
+  <span class="vs-item"><span class="vpill strong">Strong cut</span> 25% to 44% under usual. Worth it if you wanted it.</span>
+  <span class="vs-item"><span class="vpill routine">Routine sale</span> Under 25%. An ordinary sale. Wait if you can.</span>
+</p>
+
+<main class="catalog">
+  <div class="grid" id="deals"></div>
   <div id="empty" class="empty" hidden>
-    <p>No deals match that. Loosen a filter — the ledger is honest, not empty.</p>
+    <p class="empty-title">No deals match.</p>
+    <p class="empty-sub">Try clearing a filter.</p>
     <button type="button" id="reset" class="reset-btn">Show all 41 deals</button>
   </div>
 </main>
 
 <footer>
   <h2>How this page was made</h2>
-  <p>Every price on this page was read on 28 Nov 2026, at the store or in a deals source that names the store —
-  TechSpot, ComicBook, Redmond Pie, Sports Illustrated, or the store's own product page. Each deal says when its
-  price was checked and where it was read, and the verdict is computed from the two prices shown, never asserted.
-  Where the same product was read at a second store, both prices are shown and the cheaper one is marked.</p>
-  <p>Prices read 28 Nov 2026, 14:04–14:07 UTC. Prices move — the store's page is the final word.</p>
+  <p>Every price was read on 28 Nov 2026 at the store or in a deals source that names the store: TechSpot, ComicBook, Redmond Pie, Sports Illustrated, or the store page itself. Each card says when its price was checked and where it was read. The verdict is computed from the two prices on the card, never asserted. When the same product was read at a second store, both prices show on the card.</p>
+  <p>Prices read 28 Nov 2026, 14:04 to 14:07 UTC. Prices can change. The store page is final.</p>
 </footer>
 
 <script type="module" src="app.js"></script>
