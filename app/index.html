@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Deal Ledger — Black Friday 2026 deals, checked by hand</title>
+<meta name="description" content="Real Black Friday and Cyber Monday 2026 deals, each read at its store or a named deals source on 28 Nov 2026, with sale price, usual price, discount and an honest verdict on whether it is really a deal.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-rule top"></div>
+  <p class="dateline">Black Friday &amp; Cyber Monday 2026 · Prices read Sat 28 Nov 2026 (UTC) · No deal here was invented</p>
+  <h1>The Deal Ledger</h1>
+  <p class="standfirst">Every price below was read today at the store or in a deals source that names the store.
+  Each entry shows when it was checked, where it was read, and whether the cut is genuine, strong, or routine.</p>
+  <div class="masthead-rule bottom"></div>
+</header>
+
+<section class="controls" aria-label="Search and filters">
+  <label class="search-box">
+    <span>Search deals</span>
+    <input id="q" type="search" placeholder="Try “MacBook”, “Elden Ring”, “Roomba”…" autocomplete="off">
+  </label>
+  <div class="chips" id="cat-chips" role="group" aria-label="Category"></div>
+  <label class="select-box">
+    <span>Store</span>
+    <select id="store"></select>
+  </label>
+  <label class="select-box">
+    <span>Minimum discount</span>
+    <select id="min-discount">
+      <option value="0">Any discount</option>
+      <option value="25">25% or more</option>
+      <option value="40">40% or more</option>
+      <option value="55">55% or more</option>
+    </select>
+  </label>
+  <label class="select-box">
+    <span>Sort by</span>
+    <select id="sort">
+      <option value="discount">Biggest discount</option>
+      <option value="saving">Biggest saving ($)</option>
+      <option value="price-low">Lowest price</option>
+      <option value="price-high">Highest price</option>
+      <option value="name">Product name</option>
+    </select>
+  </label>
+  <p class="count" id="count" aria-live="polite"></p>
+</section>
+
+<section class="topcuts" aria-label="The three deepest cuts">
+  <h2>Deepest cuts on the page</h2>
+  <ol id="top-list"></ol>
+</section>
+
+<main>
+  <div class="ledger-head" aria-hidden="true">
+    <span>Product</span><span>Store</span><span>Sale price</span><span>Usual</span><span>Cut</span><span>Verdict</span>
+  </div>
+  <div id="deals"></div>
+  <p id="empty" class="empty" hidden>No deals match those filters. Loosen the discount or clear the search to see the full ledger.</p>
+</main>
+
+<footer>
+  <h2>How to read the verdict</h2>
+  <p><strong>Genuine low</strong> — 45% or more under the usual price, the kind of cut that rarely repeats outside this weekend.
+  <strong>Strong cut</strong> — 25–44% under usual: a real saving worth acting on if you wanted the item anyway.
+  <strong>Routine sale</strong> — under 25%: the store's normal promotional level; buy it because you want it, not because it is Friday.
+  The verdict is computed from the two prices shown, and the note under each deal says what evidence backs it.</p>
+  <p>Prices were read on 28 Nov 2026 and will move. The store link opens the product at the store; check the price there before you pay.</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
