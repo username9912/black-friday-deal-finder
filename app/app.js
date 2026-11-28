@@ -58,23 +58,49 @@ function priceHTML(n) {
 }
 
 // Cross-store check: same product read at other stores (d.also, from the
-// deal's own evidence). Shown as a mini price list, cheapest first.
+// deal's own evidence). Shown as a mini price list, cheapest first, with
+// the dollar gap to the cheapest read on the pricier rows.
 function crossCheck(d) {
   if (!d.also || !d.also.length) return "";
   const entries = [{ store: d.store, price: d.sale }, ...d.also].sort((a, b) => a.price - b.price);
   const cheapest = entries[0].price;
   const rows = entries.map((e) => {
     const best = e.price === cheapest;
-    return `<li${best ? ` class="best"` : ""}>${storeDot(e.store)}<span class="cx-store">${e.store}</span>${best ? `<span class="cx-tag">cheapest</span>` : ""}<span class="cx-price">${money(e.price)}</span></li>`;
+    const diff = e.price - cheapest;
+    return `<li${best ? ` class="best"` : ""}>${storeDot(e.store)}<span class="cx-store">${e.store}</span>${best ? `<span class="cx-tag">Cheapest here</span>` : ""}<span class="cx-price">${money(e.price)}${diff > 0 ? `<span class="cx-diff">+${money(diff)}</span>` : ""}</span></li>`;
   }).join("");
   const note = d.also.map((e) => e.note).filter(Boolean)[0];
   return `<div class="cross"><p class="cross-head">Same product, ${entries.length} stores checked</p><ul class="cross-list">${rows}</ul>${note ? `<p class="cross-note">Other price source: ${cleanText(note)}.</p>` : ""}</div>`;
+}
+
+// Two dated price reads, only when the deal's own evidence cites an earlier
+// price with a date ("down from $378 on Nov 7 per ...") and the matching
+// cross-store read is in d.also. Two honest points, never a drawn history.
+function datedTrack(d) {
+  const m = /down from \$([\d,]+(?:\.\d+)?) on ([A-Z][a-z]{2} \d{1,2}) per (.+?) check/.exec(d.evidence);
+  if (!m) return "";
+  const oldPrice = Number(m[1].replace(/,/g, ""));
+  const old = (d.also || []).find((e) => e.price === oldPrice);
+  if (!old) return "";
+  const nowDate = d.checked.split(" · ")[0].replace(/ \d{4}$/, "");
+  return `<div class="track"><p class="track-head">Two dated price reads</p><div class="track-line"><span class="track-point"><b>${money(oldPrice)}</b><small>${old.store} · ${m[2]}</small></span><span class="track-bar" aria-hidden="true"></span><span class="track-point now"><b>${money(d.sale)}</b><small>${d.store} · ${nowDate}</small></span></div><p class="track-note">Earlier price per ${m[3]} check.</p></div>`;
+}
+
+// Derived rank: biggest cuts within each category, computed from all 41
+// deals. Only the top five per category carry the chip, so it stays a signal.
+const rankByDeal = new Map();
+for (const cat of new Set(DEALS.map((d) => d.category))) {
+  DEALS.filter((d) => d.category === cat)
+    .sort((a, b) => pctOff(b) - pctOff(a) || saving(b) - saving(a))
+    .slice(0, 5)
+    .forEach((d, i) => rankByDeal.set(d, i + 1));
 }
 
 function cardHTML(d) {
   const v = verdict(d);
   const p = pctOff(d);
   const score = scoreOf(d);
+  const rank = rankByDeal.get(d);
   return `<article class="card">
     <div class="tile cat-${d.category}">
       ${artFor(d)}
@@ -87,11 +113,12 @@ function cardHTML(d) {
       <h3 class="card-name"><a href="${d.url}" rel="noopener">${d.product}</a></h3>
       <div class="price-block">
         <p class="price-line"><span class="price-now">${priceHTML(d.sale)}</span><span class="price-was-wrap">was <s class="price-was">${money(d.usual)}</s></span><span class="save-chip">Save ${money(saving(d))} · ${p}%</span></p>
-        <div class="meter" role="img" aria-label="${p}% under the usual price. 25% is a strong cut, 45% is a genuine low."><span class="meter-fill ${v.key}" style="--w:${p}%"></span><span class="meter-tick" style="left:25%"></span><span class="meter-tick" style="left:45%"></span></div>
-        <div class="meter-scale" aria-hidden="true"><span style="left:25%">25%</span><span style="left:45%">45%</span><span class="meter-max">100%</span></div>
+        <div class="meter" role="img" aria-label="${p}% under the usual price. 25% is a strong cut, 45% is a genuine low."><span class="meter-fill ${v.key}" style="--w:${p}%"><span class="meter-dot" aria-hidden="true"></span></span><span class="meter-tick" style="left:25%"></span><span class="meter-tick" style="left:45%"></span></div>
+        <div class="meter-scale" aria-hidden="true"><span style="left:25%">25%<i> strong</i></span><span style="left:45%">45%<i> genuine</i></span><span class="meter-max">100%</span></div>
         <p class="verdict-line">${v.why}. ${v.label} (${v.band}).</p>
+        ${rank ? `<p class="rank-row"><span class="rank-chip"><b>#${rank}</b> biggest cut in ${d.category}</span></p>` : ""}
         <p class="evidence">${cleanText(d.evidence)}</p>
-        ${crossCheck(d)}
+        ${datedTrack(d) || crossCheck(d)}
         <p class="meta">Checked ${cleanText(d.checked)}. Source: ${d.source}.</p>
         <a class="store-btn" href="${d.url}" rel="noopener">View at ${d.store}${ARROW}</a>
       </div>
