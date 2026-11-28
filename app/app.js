@@ -22,6 +22,7 @@ const $deals = document.getElementById("deals");
 const $empty = document.getElementById("empty");
 const $count = document.getElementById("count");
 const $top = document.getElementById("top-list");
+const $stats = document.getElementById("stat-strip");
 
 const categories = ["All", ...new Set(DEALS.map((d) => d.category))];
 const stores = ["All stores", ...[...new Set(DEALS.map((d) => d.store))].sort((a, b) => a.localeCompare(b))];
@@ -44,15 +45,44 @@ for (const s of stores) {
   $store.appendChild(o);
 }
 
+// Stat strip: every figure computed from DEALS so the strip always adds up.
+const genuineCount = DEALS.filter((d) => pctOff(d) >= 45).length;
+const totalSavings = DEALS.reduce((s, d) => s + saving(d), 0);
+const storeCount = new Set(DEALS.map((d) => d.store)).size;
+const avgCut = Math.round(DEALS.reduce((s, d) => s + pctOff(d), 0) / DEALS.length);
+$stats.innerHTML = [
+  [DEALS.length, "deals checked"],
+  [genuineCount, "genuine lows"],
+  [money(totalSavings), "total savings"],
+  [storeCount, "stores"],
+  [avgCut + "%", "average cut"],
+  ["14:04–14:07 UTC", "prices read 28 Nov"],
+].map(([n, label]) => `<div class="stat"><span class="stat-n">${n}</span><span class="stat-label">${label}</span></div>`).join("");
+
 // Deepest cuts strip: top 3 by discount, always from the full ledger.
 const top3 = [...DEALS].sort((a, b) => pctOff(b) - pctOff(a)).slice(0, 3);
-$top.innerHTML = top3.map((d, i) => `
+$top.innerHTML = top3.map((d) => {
+  const v = verdict(d);
+  return `
   <li>
-    <span class="rank">−${pctOff(d)}%</span>
-    <p class="t-name">${d.product}</p>
-    <p class="t-price"><b>${money(d.sale)}</b><s>${money(d.usual)}</s></p>
+    <span class="rank">−${pctOff(d)}%</span><span class="chip-verdict ${v.key}">${v.label}</span>
+    <p class="t-name"><a href="${d.url}" rel="noopener">${d.product}</a></p>
+    <p class="t-price"><b>${money(d.sale)}</b><s>${money(d.usual)}</s><span class="t-save">save ${money(saving(d))}</span></p>
     <p class="t-store">${d.store} · checked ${d.checked}</p>
-  </li>`).join("");
+  </li>`;
+}).join("");
+
+// Cross-store check: the same product's price at another store, as read in the
+// named roundup (d.also, from the deal's own evidence). The cheapest store
+// of the set carries the CHEAPEST badge.
+function crossCheck(d) {
+  if (!d.also || !d.also.length) return "";
+  const entries = [{ store: d.store, price: d.sale, here: true }, ...d.also];
+  const cheapest = Math.min(...entries.map((e) => e.price));
+  const parts = entries.map((e) =>
+    `<span class="cc-store">${e.store} <b>${money(e.price)}</b>${e.price === cheapest ? ` <span class="cc-cheapest">Cheapest</span>` : ""}${e.note ? ` <span class="cc-note">(${e.note})</span>` : ""}</span>`);
+  return `<p class="cross-check"><span class="cc-label">Cross-store check</span> ${parts.join(` <span class="cc-vs">vs</span> `)}</p>`;
+}
 
 function dealRow(d) {
   const v = verdict(d);
@@ -60,6 +90,7 @@ function dealRow(d) {
     <div class="main">
       <p class="name"><a href="${d.url}" rel="noopener">${d.product}</a></p>
       <p class="note">${d.evidence}</p>
+      ${crossCheck(d)}
       <p class="meta">Checked ${d.checked} · price read at ${d.source} · <a href="${d.url}" rel="noopener">view at ${d.store}</a></p>
     </div>
     <div class="store">${d.store}<span class="cat">${d.category}</span></div>
