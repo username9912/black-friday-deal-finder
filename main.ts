@@ -1,4 +1,4 @@
-// The Deal Ledger — hand-in program (Node 22, standard library only).
+// The Deal Ledger hand-in program (Node 22, standard library only).
 // Copies this repository's app/ and screenshots/ into the output directory
 // (/output in the grader; MAKEFUN_OUTPUT_DIR elsewhere) and writes
 // dossier.json using buildDossier from the vendored make.fun library.
