@@ -104,12 +104,12 @@ button { font: inherit; cursor: pointer; }
 }
 .drops-track::-webkit-scrollbar { display: none; }
 .drops-track .card { flex: 0 0 300px; scroll-snap-align: start; }
-.drops-track .tile { height: 88px; }
-.drops-track .glyph { width: 50px; height: 50px; }
+.drops-track .tile { height: 98px; }
+.drops-track .art { height: 76px; }
 .drops-track .store-btn { min-height: 40px; padding: 8px 14px; }
 .drops-track .evidence { margin-top: 5px; }
 .drops-track .meta { margin-top: 5px; }
-.drops-track .price-now { font-size: 24px; }
+.drops-track .price-now { font-size: 25px; }
 .drops-track .card-body { padding: 10px 14px 12px; }
 .drops-track .evidence { -webkit-line-clamp: 1; }
 .drops-track .meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -170,7 +170,7 @@ button { font: inherit; cursor: pointer; }
 .vs-item { display: inline-flex; align-items: center; gap: 7px; }
 
 /* Catalog grid */
-.catalog { max-width: 1180px; margin: 0 auto; padding: 11px 20px 8px; }
+.catalog { max-width: 1180px; margin: 0 auto; padding: 11px 20px 8px; scroll-margin-top: 190px; }
 .grid { scroll-margin-top: 190px; }
 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .empty {
@@ -197,16 +197,19 @@ button { font: inherit; cursor: pointer; }
 .card.in { opacity: 1; transform: translateY(0); }
 .card.in:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
 .tile {
-  position: relative; height: 120px; flex: none;
+  position: relative; height: 132px; flex: none;
   display: flex; align-items: center; justify-content: center;
-  background-image: radial-gradient(circle, rgba(16, 24, 40, .07) 1px, transparent 1.3px);
-  background-size: 14px 14px;
+  --glow: rgba(255, 255, 255, .85);
+  background-image:
+    radial-gradient(125% 150% at 50% 0%, var(--glow) 0%, rgba(255, 255, 255, 0) 58%),
+    radial-gradient(circle, rgba(16, 24, 40, .055) 1px, transparent 1.3px);
+  background-size: auto, 14px 14px;
 }
-.tile.cat-Tech { background-color: #EEF4FF; color: #175CD3; }
-.tile.cat-Gaming { background-color: #F4F3FF; color: #6941C6; }
-.tile.cat-Home { background-color: #ECFDF3; color: #067647; }
-.tile.cat-Fashion { background-color: #FFF4ED; color: #B54708; }
-.tile .glyph { width: 64px; height: 64px; }
+.tile.cat-Tech { background-color: #E7EFFF; --glow: #CFE0FF; }
+.tile.cat-Gaming { background-color: #EFEAFF; --glow: #DCD2FF; }
+.tile.cat-Home { background-color: #E4FAEF; --glow: #C6F2DC; }
+.tile.cat-Fashion { background-color: #FFF0E3; --glow: #FFDFC4; }
+.tile .art { height: 102px; width: auto; filter: drop-shadow(0 5px 7px rgba(16, 24, 40, .10)); }
 .pct-badge {
   position: absolute; top: 10px; left: 10px;
   background: var(--red); color: #fff;
@@ -226,10 +229,13 @@ button { font: inherit; cursor: pointer; }
 .tile .vpill { position: absolute; top: 10px; right: 10px; }
 .score-chip {
   position: absolute; left: 10px; bottom: 10px;
-  background: rgba(255, 255, 255, .92); color: var(--ink);
-  font-size: 11px; font-weight: 700; border-radius: 999px; padding: 4px 8px;
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(255, 255, 255, .94); color: var(--ink);
+  font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 4px 9px;
   font-variant-numeric: tabular-nums;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, .12);
 }
+.score-chip svg { width: 11px; height: 11px; flex: none; color: #DC6803; }
 .card-body { display: flex; flex-direction: column; flex: 1; padding: 12px 14px 14px; }
 .store-row {
   display: flex; align-items: center; gap: 6px; margin: 0 0 5px;
@@ -246,34 +252,59 @@ button { font: inherit; cursor: pointer; }
 .card-name a::after { content: ""; position: absolute; inset: 0; }
 .price-block { margin-top: auto; padding-top: 10px; }
 .price-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 0; }
-.price-now { font-size: 24px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-.price-now .cur { font-size: 14px; font-weight: 800; vertical-align: 8px; margin-right: 1px; }
+.price-now { font-size: 27px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.price-now .cur { font-size: 15px; font-weight: 800; vertical-align: 9px; margin-right: 1px; }
+.price-was-wrap { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
 .price-was { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .save-chip {
   background: var(--genuine-tint); color: var(--genuine);
-  font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 8px;
-  font-variant-numeric: tabular-nums;
+  font-size: 12.5px; font-weight: 800; border-radius: 999px; padding: 4px 9px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-.meter { height: 6px; border-radius: 999px; background: var(--track); margin-top: 10px; overflow: hidden; }
+.meter {
+  position: relative; height: 7px; border-radius: 999px; margin-top: 11px;
+  background: linear-gradient(90deg, rgba(71, 84, 103, .22) 0 25%, rgba(181, 71, 8, .20) 25% 45%, rgba(6, 118, 71, .20) 45% 100%);
+}
 .meter-fill { display: block; height: 100%; border-radius: 999px; width: 0; transition: width .6s ease-out; }
 .meter-fill.genuine { background: var(--genuine); }
 .meter-fill.strong { background: var(--strong); }
 .meter-fill.routine { background: var(--routine); }
 .card.in .meter-fill { width: var(--w); }
-.verdict-line { margin: 6px 0 0; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.meter-tick {
+  position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px;
+  background: #fff; border-radius: 1px;
+  box-shadow: 0 0 0 1px rgba(16, 24, 40, .30);
+}
+.meter-scale {
+  position: relative; height: 13px; margin-top: 3px;
+  font-size: 9.5px; color: var(--ink-2); font-variant-numeric: tabular-nums;
+}
+.meter-scale span { position: absolute; transform: translateX(-50%); }
+.meter-scale .meter-max { right: 0; transform: none; }
+.verdict-line { margin: 5px 0 0; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
 .evidence {
   margin: 7px 0 0; font-size: 13px; line-height: 1.45; color: var(--ink-2);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.cross {
-  margin: 8px 0 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.5;
-  font-variant-numeric: tabular-nums;
+.cross { margin-top: 10px; }
+.cross-head {
+  margin: 0 0 5px; font-size: 11px; font-weight: 800;
+  letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2);
 }
-.cross .cheapest-chip {
-  display: inline-block; background: var(--genuine-tint); color: var(--genuine);
-  font-weight: 700; border-radius: 999px; padding: 2px 8px; margin-right: 6px; font-size: 12px;
+.cross-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.cross-list li {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12.5px; padding: 3px 7px; border-radius: 7px;
 }
-.cross b { color: var(--ink); }
+.cross-list li.best { background: var(--genuine-tint); }
+.cx-store { font-weight: 600; }
+.cx-tag {
+  font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--genuine); background: #fff; border-radius: 999px; padding: 2px 6px;
+}
+.cx-price { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cross-list li.best .cx-price { color: var(--genuine); font-weight: 800; }
+.cross-note { margin: 5px 0 0; font-size: 11.5px; color: var(--ink-2); }
 .meta { margin: 8px 0 0; font-size: 12px; color: var(--ink-2); }
 .store-btn {
   position: relative; z-index: 1;
@@ -313,7 +344,7 @@ footer p { max-width: 78ch; margin: 0 0 8px; }
   .drops { padding: 10px 14px 0; }
   .drops-track .card { flex-basis: 78%; }
   .drops-track .tile { height: 110px; }
-  .drops-track .price-now { font-size: 24px; }
+  .drops-track .price-now { font-size: 25px; }
   .filter-in { padding: 8px 14px; }
   .filter-row-main { flex-wrap: wrap; }
   .search-pill { flex: 1 1 100%; height: 40px; }
@@ -321,14 +352,14 @@ footer p { max-width: 78ch; margin: 0 0 8px; }
   .verdict-strip { padding: 0 14px; font-size: 12px; gap: 4px 12px; }
   .catalog { padding: 12px 14px 4px; }
   .grid { gap: 10px; }
-  .tile { height: 96px; }
-  .tile .glyph { width: 52px; height: 52px; }
+  .tile { height: 106px; }
+  .tile .art { height: 82px; }
   .pct-badge { font-size: 12px; padding: 5px 8px; top: 8px; left: 8px; }
   .tile .vpill { top: 8px; right: 8px; font-size: 10px; padding: 4px 7px; }
   .score-chip { left: 8px; bottom: 8px; }
   .card-body { padding: 10px 11px 12px; }
   .card-name { font-size: 13.5px; }
-  .price-now { font-size: 20px; }
+  .price-now { font-size: 21px; }
   .price-now .cur { font-size: 12px; vertical-align: 6px; }
   .price-was { font-size: 12.5px; }
   .evidence { font-size: 12.5px; }

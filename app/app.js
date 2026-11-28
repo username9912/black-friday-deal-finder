@@ -3,6 +3,7 @@
 // badge, retail price hierarchy and a computed verdict. Discounts and
 // verdicts come from the two prices in data.js, never asserted.
 import { DEALS } from "./data.js";
+import { artFor } from "./art.js";
 
 const money = (n) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const pctOff = (d) => Math.round((1 - d.sale / d.usual) * 100);
@@ -10,9 +11,9 @@ const saving = (d) => d.usual - d.sale;
 
 function verdict(d) {
   const p = pctOff(d);
-  if (p >= 45) return { key: "genuine", label: "Genuine low", why: p + "% under usual" };
-  if (p >= 25) return { key: "strong", label: "Strong cut", why: p + "% under usual" };
-  return { key: "routine", label: "Routine sale", why: "only " + p + "% under usual" };
+  if (p >= 45) return { key: "genuine", label: "Genuine low", why: p + "% under usual", band: "45% or more" };
+  if (p >= 25) return { key: "strong", label: "Strong cut", why: p + "% under usual", band: "25% or more" };
+  return { key: "routine", label: "Routine sale", why: "only " + p + "% under usual", band: "under 25%" };
 }
 
 // Copy cleanup at render time: data.js is never edited, but its evidence
@@ -26,67 +27,14 @@ function cleanText(s) {
 
 function scoreOf(d) {
   const m = /score (\d+)/i.exec(d.evidence);
-  return m ? m[1] : null;
+  if (!m) return null;
+  return (/techspot/i.test(d.evidence) ? "TechSpot score " : "Source score ") + m[1];
 }
 
-// ---- product glyphs: one stroke icon per product type --------------------
-// Drawn once, mapped by keyword. Illustrations of the product type, honest
-// stand-ins for photos that an offline page cannot load.
+const STAR = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>`;
 
-const G = (inner) => `<svg class="glyph" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
-
-const ICONS = {
-  earbuds: G(`<circle cx="21" cy="24" r="7"/><path d="M21 31v13a5 5 0 0 0 10 0"/><circle cx="43" cy="24" r="7"/><path d="M43 31v13a5 5 0 0 1-10 0"/>`),
-  laptop: G(`<rect x="13" y="14" width="38" height="26" rx="3"/><path d="M8 47h48l-3 5H11z"/>`),
-  phone: G(`<rect x="20" y="8" width="24" height="48" rx="5"/><path d="M28 49h8"/>`),
-  chip: G(`<rect x="17" y="17" width="30" height="30" rx="4"/><rect x="26" y="26" width="12" height="12" rx="2"/><path d="M24 17V9M32 17V9M40 17V9M24 55v-8M32 55v-8M40 55v-8M17 24H9M17 32H9M17 40H9M55 24h-8M55 32h-8M55 40h-8"/>`),
-  stick: G(`<rect x="25" y="12" width="14" height="38" rx="7"/><circle cx="32" cy="40" r="2.6"/><path d="M18 18a14 14 0 0 1 6-5M46 18a14 14 0 0 0-6-5"/>`),
-  monitor: G(`<rect x="6" y="14" width="52" height="28" rx="3"/><path d="M32 42v7M22 53h20"/>`),
-  headphones: G(`<path d="M14 40v-6a18 18 0 0 1 36 0v6"/><rect x="9" y="38" width="10" height="16" rx="4"/><rect x="45" y="38" width="10" height="16" rx="4"/>`),
-  minipc: G(`<rect x="12" y="18" width="40" height="28" rx="5"/><path d="M20 32h16"/><circle cx="44" cy="32" r="2.4"/><path d="M18 52h28"/>`),
-  keyboard: G(`<rect x="7" y="20" width="50" height="24" rx="4"/><path d="M14 28h4M23 28h4M32 28h4M41 28h4M48 28h2M14 36h4M23 36h18M46 36h4"/>`),
-  watch: G(`<rect x="20" y="16" width="24" height="32" rx="8"/><path d="M25 16l2-8h10l2 8M25 48l2 8h10l2-8M44 28h4"/><path d="M32 26v6l4 3"/>`),
-  ssd: G(`<rect x="8" y="24" width="48" height="16" rx="3"/><path d="M14 24v16M44 24v16"/><rect x="20" y="29" width="16" height="6" rx="1.5"/>`),
-  mouse: G(`<rect x="20" y="9" width="24" height="46" rx="12"/><path d="M32 17v9"/>`),
-  console: G(`<rect x="16" y="18" width="32" height="28" rx="3"/><path d="M16 18H9a3 3 0 0 0-3 3v22a3 3 0 0 0 3 3h7M48 18h7a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3h-7"/><circle cx="11" cy="28" r="2"/><circle cx="53" cy="28" r="2"/><path d="M9 38h4M51 38h4"/>`),
-  gamepad: G(`<path d="M20 20h24a14 14 0 0 1 13 16l-1.6 8a6 6 0 0 1-10.4 2.6L41 40H23l-4 6.6A6 6 0 0 1 8.6 44L7 36a14 14 0 0 1 13-16z"/><path d="M20 28v8M16 32h8"/><circle cx="42" cy="29" r="1.8"/><circle cx="48" cy="35" r="1.8"/>`),
-  gamecase: G(`<rect x="17" y="7" width="30" height="50" rx="3"/><path d="M17 17h30"/><circle cx="32" cy="37" r="9"/><circle cx="32" cy="37" r="2.4"/>`),
-  styler: G(`<path d="M26 10h14a4 4 0 0 1 4 4v8a10 10 0 0 1-10 10h-2"/><path d="M30 32v16a5 5 0 0 0 10 0V36"/><path d="M20 16h6M20 24h6"/>`),
-  display: G(`<rect x="10" y="13" width="44" height="30" rx="3"/><path d="M24 51h16M32 43v8"/><circle cx="32" cy="28" r="4"/>`),
-  doorbell: G(`<rect x="21" y="7" width="22" height="50" rx="9"/><circle cx="32" cy="22" r="4"/><circle cx="32" cy="42" r="5"/>`),
-  vacuum: G(`<circle cx="32" cy="32" r="22"/><path d="M14 24a22 22 0 0 1 36 0"/><circle cx="32" cy="36" r="4"/><path d="M24 48h16"/>`),
-  tv: G(`<rect x="8" y="13" width="48" height="30" rx="3"/><path d="M18 51l4-8M46 51l-4-8"/>`),
-  cooker: G(`<path d="M14 26h36v14a10 10 0 0 1-10 10H24a10 10 0 0 1-10-10z"/><path d="M12 26h40M24 18h16M32 18v-4"/><path d="M22 34h.01M32 34h.01M42 34h.01"/>`),
-  sneaker: G(`<path d="M7 42c8-1 14-4 19-9l7-7 6 5c5 3 11 5 18 6v7H7z"/><path d="M7 50h50M30 33l4 4M36 29l4 4"/>`),
-  house: G(`<path d="M10 30L32 11l22 19"/><path d="M16 27v24h32V27"/><path d="M27 51V39h10v12"/>`),
-};
-
-function glyphFor(d) {
-  const n = d.product.toLowerCase();
-  if (/airpods|earbuds/.test(n)) return ICONS.earbuds;
-  if (/macbook|xps|omnibook|laptop/.test(n)) return ICONS.laptop;
-  if (/galaxy s26|phone/.test(n)) return ICONS.phone;
-  if (/ryzen|processor|cpu/.test(n)) return ICONS.chip;
-  if (/fire tv stick/.test(n)) return ICONS.stick;
-  if (/odyssey|monitor/.test(n)) return ICONS.monitor;
-  if (/wh-1000|headphones/.test(n)) return ICONS.headphones;
-  if (/mac mini/.test(n)) return ICONS.minipc;
-  if (/keyboard/.test(n)) return ICONS.keyboard;
-  if (/watch/.test(n)) return ICONS.watch;
-  if (/ssd|nvme/.test(n)) return ICONS.ssd;
-  if (/mouse/.test(n)) return ICONS.mouse;
-  if (/switch 2 \+|console/.test(n)) return ICONS.console;
-  if (/dualsense|controller/.test(n)) return ICONS.gamepad;
-  if (/\(ps5\)|\(switch 2\)/.test(n)) return ICONS.gamecase;
-  if (/airwrap|flexstyle|styler|dryer/.test(n)) return ICONS.styler;
-  if (/echo show|display/.test(n)) return ICONS.display;
-  if (/doorbell/.test(n)) return ICONS.doorbell;
-  if (/roomba|roborock|vacuum/.test(n)) return ICONS.vacuum;
-  if (/frame art tv|television/.test(n)) return ICONS.tv;
-  if (/instant pot|cooker/.test(n)) return ICONS.cooker;
-  if (/shoes|sneakers|adidas|nike|new balance/.test(n)) return ICONS.sneaker;
-  return { Tech: ICONS.chip, Gaming: ICONS.gamepad, Home: ICONS.house, Fashion: ICONS.sneaker }[d.category] || ICONS.chip;
-}
+// Product illustrations live in art.js: one shaded SVG per product type,
+// mapped by keyword. Honest stand-ins for photos an offline page cannot load.
 
 const STORE_COLORS = {
   "Amazon": "#FF9900", "Best Buy": "#0046BE", "Walmart": "#0071CE", "Target": "#CC0000",
@@ -110,14 +58,17 @@ function priceHTML(n) {
 }
 
 // Cross-store check: same product read at other stores (d.also, from the
-// deal's own evidence). Cheapest store of the set is marked.
+// deal's own evidence). Shown as a mini price list, cheapest first.
 function crossCheck(d) {
   if (!d.also || !d.also.length) return "";
-  const entries = [{ store: d.store, price: d.sale }, ...d.also];
-  const cheapest = Math.min(...entries.map((e) => e.price));
-  const list = entries.map((e) => `${e.store} <b>${money(e.price)}</b>`).join(" · ");
+  const entries = [{ store: d.store, price: d.sale }, ...d.also].sort((a, b) => a.price - b.price);
+  const cheapest = entries[0].price;
+  const rows = entries.map((e) => {
+    const best = e.price === cheapest;
+    return `<li${best ? ` class="best"` : ""}>${storeDot(e.store)}<span class="cx-store">${e.store}</span>${best ? `<span class="cx-tag">cheapest</span>` : ""}<span class="cx-price">${money(e.price)}</span></li>`;
+  }).join("");
   const note = d.also.map((e) => e.note).filter(Boolean)[0];
-  return `<p class="cross"><span class="cheapest-chip">Cheapest of ${entries.length} stores</span>${list}${note ? ` <span class="cross-note">(${cleanText(note)})</span>` : ""}</p>`;
+  return `<div class="cross"><p class="cross-head">Same product, ${entries.length} stores checked</p><ul class="cross-list">${rows}</ul>${note ? `<p class="cross-note">Other price source: ${cleanText(note)}.</p>` : ""}</div>`;
 }
 
 function cardHTML(d) {
@@ -126,18 +77,19 @@ function cardHTML(d) {
   const score = scoreOf(d);
   return `<article class="card">
     <div class="tile cat-${d.category}">
-      ${glyphFor(d)}
+      ${artFor(d)}
       <span class="pct-badge">−${p}%</span>
       ${verdictPill(v)}
-      ${score ? `<span class="score-chip">Score ${score}</span>` : ""}
+      ${score ? `<span class="score-chip">${STAR}${score}</span>` : ""}
     </div>
     <div class="card-body">
       <p class="store-row">${storeDot(d.store)}<span class="store-name">${d.store}</span><span class="cat-name">${d.category}</span></p>
       <h3 class="card-name"><a href="${d.url}" rel="noopener">${d.product}</a></h3>
       <div class="price-block">
-        <p class="price-line"><span class="price-now">${priceHTML(d.sale)}</span><s class="price-was">${money(d.usual)}</s><span class="save-chip">Save ${money(saving(d))}</span></p>
-        <div class="meter" role="img" aria-label="${p}% under the usual price"><span class="meter-fill ${v.key}" style="--w:${p}%"></span></div>
-        <p class="verdict-line">${v.why}. ${v.label}.</p>
+        <p class="price-line"><span class="price-now">${priceHTML(d.sale)}</span><span class="price-was-wrap">was <s class="price-was">${money(d.usual)}</s></span><span class="save-chip">Save ${money(saving(d))} · ${p}%</span></p>
+        <div class="meter" role="img" aria-label="${p}% under the usual price. 25% is a strong cut, 45% is a genuine low."><span class="meter-fill ${v.key}" style="--w:${p}%"></span><span class="meter-tick" style="left:25%"></span><span class="meter-tick" style="left:45%"></span></div>
+        <div class="meter-scale" aria-hidden="true"><span style="left:25%">25%</span><span style="left:45%">45%</span><span class="meter-max">100%</span></div>
+        <p class="verdict-line">${v.why}. ${v.label} (${v.band}).</p>
         <p class="evidence">${cleanText(d.evidence)}</p>
         ${crossCheck(d)}
         <p class="meta">Checked ${cleanText(d.checked)}. Source: ${d.source}.</p>
